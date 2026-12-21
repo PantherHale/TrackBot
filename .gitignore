@@ -1,0 +1,21 @@
+# Whitelist: this folder also holds private notes, runs and the virtual env.
+# Only the files below are part of the TrackBot repository.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/requirements.txt
+!/TrackBot.bat
+!/TrackBot Control Room.bat
+!/docs/
+!/trackbot/
+
+# inside trackbot/: no caches, logs, checkpoints or old notes
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pt
+trackbot/checkpoints/
+trackbot/results/
+trackbot/dashboard/jobs/
+trackbot/README.md

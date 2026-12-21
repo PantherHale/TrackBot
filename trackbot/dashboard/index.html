@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>TrackBot Studio</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- One icon set: hand-written, 24 grid, drawn at 16px with a 1.5 stroke -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
+  <symbol id="i-live" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></symbol>
+  <symbol id="i-train" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+  <symbol id="i-runs" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></symbol>
+  <symbol id="i-jobs" viewBox="0 0 24 24"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></symbol>
+  <symbol id="i-tests" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
+  <symbol id="i-restart" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+  <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16 8l-2 6-6 2 2-6z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="app">
+
+  <!-- ===== Sidebar ===== -->
+  <aside class="side">
+    <a class="brand" href="#control" aria-label="TrackBot Studio, control page">
+      <svg class="mark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 20v-8a7 7 0 0 1 7-7h9"/></svg>
+      <span>TrackBot Studio</span>
+    </a>
+
+    <nav class="nav" aria-label="Pages">
+      <a class="navitem" href="#control" data-page="control"><svg class="ic" aria-hidden="true"><use href="#i-live"/></svg><span>Control</span><span class="navcount" id="navLive" hidden></span></a>
+      <a class="navitem" href="#train" data-page="train"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span>New run</span></a>
+      <a class="navitem" href="#runs" data-page="runs"><svg class="ic" aria-hidden="true"><use href="#i-runs"/></svg><span>All runs</span></a>
+      <a class="navitem" href="#overview" data-page="overview"><svg class="ic" aria-hidden="true"><use href="#i-overview"/></svg><span>Charts</span></a>
+      <p class="navlabel">Game</p>
+      <a class="navitem" href="#trackmania" data-page="trackmania"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg><span>Trackmania</span></a>
+      <p class="navlabel">System</p>
+      <a class="navitem" href="#jobs" data-page="jobs"><svg class="ic" aria-hidden="true"><use href="#i-jobs"/></svg><span>Jobs</span><span class="navcount" id="navJobs" hidden></span></a>
+      <a class="navitem" href="#tests" data-page="tests"><svg class="ic" aria-hidden="true"><use href="#i-tests"/></svg><span>Tests</span></a>
+    </nav>
+
+    <div class="sidefoot">
+      <label class="fieldlabel" for="runSelect">Selected run</label>
+      <select id="runSelect" class="select"></select>
+      <p class="runstate" id="runState"><span class="dot" id="runDot"></span><span id="runStateText">No runs yet</span></p>
+      <p class="server" id="serverState">Connecting</p>
+    </div>
+  </aside>
+
+  <main id="main" tabindex="-1">
+
+    <!-- =============================== Control =============================== -->
+    <section class="page" id="page-control" data-page="control" aria-labelledby="h-control" hidden>
+      <header class="pagehead">
+        <div>
+          <h1 id="h-control" tabindex="-1">Control</h1>
+          <p class="sub" id="ctSub">&nbsp;</p>
+        </div>
+        <div class="headacts">
+          <button type="button" class="btn" id="ctStop"><svg class="ic" aria-hidden="true"><use href="#i-stop"/></svg>Stop</button>
+          <button type="button" class="btn" id="ctContinue"><svg class="ic" aria-hidden="true"><use href="#i-restart"/></svg>Continue</button>
+          <button type="button" class="btn" id="ctExam"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Exam</button>
+          <a class="btn primary" href="#train"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>New run</a>
+        </div>
+      </header>
+
+      <section class="card quick" aria-labelledby="h-quick">
+        <div class="cardhead"><h2 id="h-quick">Start a run</h2><span class="meta" id="qkHint">&nbsp;</span></div>
+        <form class="quickform" id="qkForm" novalidate>
+          <label class="qf"><span>Where</span><select class="input" id="qkWhere"></select></label>
+          <label class="qf"><span>Start from</span><select class="input" id="qkFrom"></select></label>
+          <label class="qf small"><span>Minutes</span><input class="input mono" id="qkMin" type="number" min="1" max="600" step="1" value="60"></label>
+          <label class="qf"><span>Name</span><input class="input mono" id="qkName" maxlength="60" autocomplete="off" spellcheck="false"></label>
+          <button type="submit" class="btn primary" id="qkGo"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Start</button>
+          <a class="meta linkish" href="#train">all settings</a>
+        </form>
+      </section>
+
+      <div class="stats">
+        <div class="stat"><span class="stat-l">Status</span><span class="stat-v ctstatus"><span class="dot" id="cStDot"></span><span id="cSt">–</span></span><span class="stat-c" id="cStC">&nbsp;</span></div>
+        <div class="stat"><span class="stat-l">Attempts</span><span class="stat-v" id="cEp">–</span><span class="stat-c" id="cEpC">&nbsp;</span></div>
+        <div class="stat"><span class="stat-l">Finishes</span><span class="stat-v" id="cFin">–</span><span class="stat-c" id="cFinC">&nbsp;</span></div>
+        <div class="stat key"><span class="stat-l">Best time</span><span class="stat-v time" id="cBest">–</span><span class="stat-c" id="cBestC">&nbsp;</span></div>
+        <div class="stat"><span class="stat-l">Random buttons</span><span class="stat-v" id="cEps">–</span><span class="stat-c" id="cEpsC">&nbsp;</span></div>
+        <div class="stat"><span class="stat-l">Steps per second</span><span class="stat-v" id="cSps">–</span><span class="stat-c" id="cSpsC">&nbsp;</span></div>
+      </div>
+
+      <div class="livegrid">
+        <section class="card stagecard" aria-label="Live track">
+          <div class="stage" id="ctStage">
+            <canvas id="ctCanvas" role="img" aria-label="The track with the car's live position and this attempt's trail, colored by speed"></canvas>
+            <p class="badge" id="ctBadge"><span class="dot" id="ctBadgeDot"></span><span id="ctBadgeText">Not training</span></p>
+            <p class="stage-empty" id="ctEmpty" hidden>No run selected. Press New run to start one.</p>
+            <div class="speedlegend" id="ctLegend"><span class="legend-l">slow</span><span class="ramp" id="ctRamp"></span><span class="legend-l">fast</span></div>
+            <div class="stagebar">
+              <div class="seg" role="group" aria-label="Track view" id="ctView">
+                <button type="button" class="segbtn" data-view="live" aria-pressed="true">Live car</button>
+                <button type="button" class="segbtn" data-view="follow" aria-pressed="false">Follow</button>
+                <button type="button" class="segbtn" data-view="swarm" aria-pressed="false">Swarm</button>
+              </div>
+              <div class="seg" role="group" aria-label="Swarm speed" id="ctRate" hidden>
+                <button type="button" class="segbtn" data-rate="1" aria-pressed="false">1x</button>
+                <button type="button" class="segbtn" data-rate="2" aria-pressed="true">2x</button>
+                <button type="button" class="segbtn" data-rate="4" aria-pressed="false">4x</button>
+              </div>
+              <span class="meta" id="ctSwarmInfo"></span>
+            </div>
+            <ol class="board" id="ctBoard" hidden></ol>
+          </div>
+        </section>
+
+        <div class="livecol">
+          <section class="card timing" aria-label="This attempt">
+            <div class="timing-head"><span class="meta" id="ctAtt">Attempt –</span><span class="meta" id="ctMode">&nbsp;</span></div>
+            <div class="clock time" id="ctClock">0:00.00</div>
+            <dl class="trio">
+              <div><dt>Speed</dt><dd class="mono"><span id="ctSpeed">0</span> <small>km/h</small></dd></div>
+              <div><dt>Progress</dt><dd class="mono" id="ctProg">0%</dd></div>
+              <div><dt>Score</dt><dd class="mono" id="ctRew">0</dd></div>
+            </dl>
+            <div class="bar"><i id="ctBar"></i></div>
+          </section>
+
+          <section class="card" aria-labelledby="h-pad">
+            <div class="cardhead"><h2 id="h-pad">Buttons</h2><span class="meta" id="ctPick">&nbsp;</span></div>
+            <ul class="pad" id="ctPad"></ul>
+          </section>
+
+          <section class="card" aria-labelledby="h-feed">
+            <div class="cardhead"><h2 id="h-feed">Last attempts</h2><span class="meta">newest first</span></div>
+            <ul class="feed" id="ctFeed"></ul>
+          </section>
+        </div>
+      </div>
+
+      <section class="card brain" aria-labelledby="h-brain">
+        <div class="cardhead"><h2 id="h-brain">Brain</h2><span class="meta" id="ctBrainMeta">what it sees → 2 layers of brain cells (16 of 256 shown) → button scores</span></div>
+        <div class="brainstage"><canvas id="ctBrain" role="img" aria-label="The neural network: inputs, brain cells and button scores, live"></canvas></div>
+      </section>
+
+      <div class="row row-main">
+        <section class="card" aria-labelledby="h-ctcurve">
+          <div class="cardhead"><h2 id="h-ctcurve">Learning curve</h2><span class="meta">progress per attempt · line = average of 20 · ◇ = exam</span></div>
+          <div class="chart tall" id="chCtl"></div>
+        </section>
+        <section class="card" aria-labelledby="h-now">
+          <div class="cardhead"><h2 id="h-now">Running now</h2><a class="meta linkish" href="#jobs">all jobs</a></div>
+          <ul class="nowlist" id="ctNow"></ul>
+          <p class="empty-line" id="ctNowEmpty">Nothing running.</p>
+        </section>
+      </div>
+
+      <section class="card thisrun" aria-labelledby="h-thisrun">
+        <div class="cardhead">
+          <h2 id="h-thisrun">This run</h2>
+          <div class="headacts">
+            <button type="button" class="btn small" id="ctReplay" title="Plays the best lap in the Trackmania window">Watch best lap in game</button>
+            <button type="button" class="btn small" id="ctFilm" title="Plays the best lap and records the game window to an MP4">Film best lap</button>
+            <button type="button" class="btn small" id="ctDup">Duplicate settings</button>
+            <button type="button" class="btn small danger" id="ctDel">Delete run</button>
+          </div>
+        </div>
+        <div class="thisgrid">
+          <div>
+            <h3 class="minor">Setup</h3>
+            <dl class="kv" id="ctSetup"></dl>
+          </div>
+          <div>
+            <h3 class="minor">Changed from default</h3>
+            <dl class="kv" id="ctChanged"></dl>
+            <h3 class="minor">Brain files</h3>
+            <dl class="kv" id="ctFiles"></dl>
+          </div>
+          <div>
+            <h3 class="minor"><label for="ctNotes">Notes</label></h3>
+            <textarea id="ctNotes" class="input notes" maxlength="500" rows="6" placeholder="What you tried and what happened" spellcheck="true"></textarea>
+            <p class="meta" id="ctNotesState">&nbsp;</p>
+          </div>
+        </div>
+        <div class="videos" id="ctVideos" hidden>
+          <div class="cardhead"><h3 class="minor">Videos</h3>
+            <div class="headacts">
+              <select class="input small" id="ctVidPick" aria-label="Which video"></select>
+              <a class="btn small" id="ctVidDl" download>Download</a>
+              <button type="button" class="btn small" id="ctVidFolder" title="Opens Videos\TrackBot, where a copy of every video is kept for sharing">Open share folder</button>
+            </div>
+          </div>
+          <video id="ctVid" controls preload="metadata" playsinline></video>
+        </div>
+      </section>
+    </section>
+
+    <!-- =============================== Overview =============================== -->
+    <section class="page" id="page-overview" data-page="overview" aria-labelledby="h-overview" hidden>
+      <header class="pagehead">
+        <div>
+          <h1 id="h-overview" tabindex="-1">Charts</h1>
+          <p class="sub" id="ovSub">&nbsp;</p>
+        </div>
+      </header>
+
+      <div class="empty" id="ovEmpty" hidden>
+        <h2>No runs yet</h2>
+        <p>A run is one training session: the driver tries lap after lap and keeps score. Start one and its numbers appear here.</p>
+        <a class="btn primary" href="#train">Start a training</a>
+      </div>
+
+      <div id="ovBody">
+        <div class="stats" id="ovStats">
+          <div class="stat"><span class="stat-l">Attempts <em class="term">episodes</em><span class="help-slot" data-help="stat.episodes"></span></span><span class="stat-v" id="sEpisodes">–</span><span class="stat-c" id="sEpisodesC">&nbsp;</span></div>
+          <div class="stat"><span class="stat-l">Steps<span class="help-slot" data-help="stat.steps"></span></span><span class="stat-v" id="sSteps">–</span><span class="stat-c" id="sStepsC">&nbsp;</span></div>
+          <div class="stat"><span class="stat-l">Finishes<span class="help-slot" data-help="stat.finishes"></span></span><span class="stat-v" id="sFinish">–</span><span class="stat-c" id="sFinishC">&nbsp;</span></div>
+          <div class="stat key"><span class="stat-l">Best time<span class="help-slot" data-help="stat.best"></span></span><span class="stat-v" id="sBest">–</span><span class="stat-c" id="sBestC">&nbsp;</span></div>
+          <div class="stat"><span class="stat-l">Random-button chance<span class="help-slot" data-help="stat.eps"></span></span><span class="stat-v" id="sEps">–</span><span class="stat-c" id="sEpsC">&nbsp;</span></div>
+          <div class="stat"><span class="stat-l">Steps per second<span class="help-slot" data-help="stat.sps"></span></span><span class="stat-v" id="sSps">–</span><span class="stat-c" id="sSpsC">&nbsp;</span></div>
+        </div>
+
+        <div class="row row-main">
+          <section class="card" aria-labelledby="h-curve">
+            <div class="cardhead">
+              <h2 id="h-curve">Learning curve<span class="help-slot" data-help="chart.curve"></span></h2>
+              <div class="seg" role="group" aria-label="Chart metric" id="curveToggle">
+                <button type="button" class="segbtn" data-metric="progress" aria-pressed="true">Progress</button>
+                <button type="button" class="segbtn" data-metric="reward" aria-pressed="false">Reward</button>
+              </div>
+            </div>
+            <p class="caption" id="curveCaption">&nbsp;</p>
+            <ul class="legend" id="curveLegend"></ul>
+            <div class="chart tall" id="chMain"></div>
+          </section>
+
+          <section class="card" aria-labelledby="h-exams">
+            <div class="cardhead"><h2 id="h-exams">Exams<span class="help-slot" data-help="card.exams"></span></h2><span class="meta" id="examMeta">&nbsp;</span></div>
+            <ul class="examlist" id="examList"></ul>
+          </section>
+        </div>
+
+        <div class="row row-second">
+          <section class="card" aria-labelledby="h-recent">
+            <div class="cardhead"><h2 id="h-recent">Recent attempts<span class="help-slot" data-help="card.recent"></span></h2><span class="meta">newest first</span></div>
+            <div class="tablewrap">
+              <table class="table" id="recentTable">
+                <thead><tr><th scope="col">Attempt</th><th scope="col">Progress</th><th scope="col" class="num">Reward</th><th scope="col" class="num">Time</th><th scope="col" class="num">Random chance</th></tr></thead>
+                <tbody id="recentBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="h-settings">
+            <div class="cardhead"><h2 id="h-settings">Run settings<span class="help-slot" data-help="card.settings"></span></h2></div>
+            <p class="algoline" id="ovAlgo">&nbsp;</p>
+            <p class="meta" id="ovAlgoAbout">&nbsp;</p>
+            <h3 class="minor">Changed from default</h3>
+            <dl class="kv" id="ovChanged"></dl>
+            <h3 class="minor">Run</h3>
+            <dl class="kv" id="ovRunInfo"></dl>
+          </section>
+        </div>
+
+        <section class="card" aria-labelledby="h-diag">
+          <div class="cardhead"><h2 id="h-diag">Learning signals<span class="help-slot" data-help="card.signals"></span></h2><span class="meta">raw values in grey, average of 20 on top</span></div>
+          <div class="pair">
+            <figure><figcaption>Loss<span class="help-slot" data-help="chart.loss"></span></figcaption><p class="caption">Good: falls, then settles. Spikes mean it is still changing its mind.</p><div class="chart small" id="chLoss"></div></figure>
+            <figure><figcaption>Mean Q value<span class="help-slot" data-help="chart.q"></span></figcaption><p class="caption">Good: climbs steadily and levels off as the driver gets surer.</p><div class="chart small" id="chQ"></div></figure>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- =============================== Train =============================== -->
+    <section class="page" id="page-train" data-page="train" aria-labelledby="h-train" hidden>
+      <header class="pagehead">
+        <div>
+          <h1 id="h-train" tabindex="-1">New run</h1>
+          <p class="sub">Set up a new training run: where it drives, which algorithm it learns with, and how long</p>
+        </div>
+      </header>
+
+      <form id="trainForm" class="trainlayout" novalidate>
+        <div class="panel">
+          <section class="fsec" aria-labelledby="h-env">
+            <h2 id="h-env">Environment<span class="help-slot" data-help="train.env"></span></h2>
+            <div class="seg wide" role="radiogroup" aria-label="Environment" id="envSeg">
+              <button type="button" class="segbtn" role="radio" data-env="sim" aria-checked="true">Simulator</button>
+              <button type="button" class="segbtn" role="radio" data-env="tm" aria-checked="false">Trackmania</button>
+            </div>
+            <p class="hint" id="envHint">The practice simulator runs on this laptop with no game open.</p>
+          </section>
+
+          <section class="fsec" aria-labelledby="h-track" id="secSim">
+            <h2 id="h-track">Track<span class="help-slot" data-help="train.track"></span></h2>
+            <div class="trackrow">
+              <div class="fields">
+                <label class="field"><span class="fieldlabel">Track</span><select id="fTrack" class="select"></select></label>
+                <p class="hint" id="trackInfo">&nbsp;</p>
+              </div>
+              <div class="preview"><canvas id="trackPreview" role="img" aria-label="Shape of the selected track"></canvas></div>
+            </div>
+          </section>
+
+          <section class="fsec" aria-labelledby="h-tm" id="secTm" hidden>
+            <h2 id="h-tm">Racing line and game<span class="help-slot" data-help="train.line"></span></h2>
+            <div class="fields grid2">
+              <label class="field span2"><span class="fieldlabel">Racing line</span><select id="fLine" class="select"></select></label>
+              <label class="field"><span class="fieldlabel">Game port<span class="help-slot" data-help="tm.port"></span></span><input type="number" id="fPort" class="input mono" value="8478" min="1024" max="65535" inputmode="numeric"></label>
+              <label class="field"><span class="fieldlabel">Game speed<span class="help-slot" data-help="tm.speed"></span></span><input type="number" id="fSpeed" class="input mono" value="1.3" min="0.5" max="20" step="0.1" inputmode="decimal"></label>
+              <label class="field"><span class="fieldlabel">Time limit per lap, seconds<span class="help-slot" data-help="tm.limit"></span></span><input type="number" id="fLimit" class="input mono" value="60" min="5" max="600" inputmode="numeric"></label>
+            </div>
+            <p class="hint" id="lineHint">&nbsp;</p>
+          </section>
+
+          <section class="fsec" aria-labelledby="h-algo">
+            <h2 id="h-algo">Algorithm<span class="help-slot" data-help="train.algo"></span></h2>
+            <div class="algolist" id="algoList" role="radiogroup" aria-label="Algorithm"></div>
+          </section>
+
+          <section class="fsec" aria-labelledby="h-run">
+            <h2 id="h-run">Run<span class="help-slot" data-help="train.run"></span></h2>
+            <div class="fields grid2">
+              <label class="field"><span class="fieldlabel">Run name<span class="help-slot" data-help="train.name"></span></span><input type="text" id="fName" class="input mono" maxlength="60" autocomplete="off" spellcheck="false"><span class="err" id="fNameErr"></span></label>
+              <div class="field">
+                <label class="fieldlabel" for="fMinutes">Minutes<span class="help-slot" data-help="train.minutes"></span></label>
+                <div class="inline">
+                  <input type="number" id="fMinutes" class="input mono" value="30" min="1" max="600" inputmode="numeric">
+                  <div class="chips" id="minuteChips"><button type="button" class="chip" data-min="10">10</button><button type="button" class="chip" data-min="30">30</button><button type="button" class="chip" data-min="60">60</button><button type="button" class="chip" data-min="120">120</button></div>
+                </div>
+                <span class="err" id="fMinutesErr"></span>
+              </div>
+              <label class="field span2"><span class="fieldlabel">Start from a brain<span class="help-slot" data-help="train.from"></span></span><select id="fFrom" class="select"></select>
+                <span class="hint">Loads the driving skill of a finished run, so the new run does not start from random buttons.</span></label>
+            </div>
+          </section>
+
+          <section class="fsec" aria-labelledby="h-set">
+            <div class="cardhead"><h2 id="h-set">Settings<span class="help-slot" data-help="train.settings"></span></h2><span class="meta" id="setCount">all at default</span></div>
+            <div id="setGroups"></div>
+          </section>
+        </div>
+
+        <aside class="summary" aria-label="Summary">
+          <div class="panel sticky">
+            <h2>Ready to start</h2>
+            <dl class="kv" id="sumList"></dl>
+            <h3 class="minor">Command<span class="help-slot" data-help="train.cmd"></span></h3>
+            <pre class="cmd" id="cmdPreview"></pre>
+            <button type="submit" class="btn primary block" id="btnStart">Start training</button>
+            <p class="hint" id="startHint">&nbsp;</p>
+          </div>
+        </aside>
+      </form>
+    </section>
+
+    <!-- =============================== Runs =============================== -->
+    <section class="page" id="page-runs" data-page="runs" aria-labelledby="h-runs" hidden>
+      <header class="pagehead">
+        <div>
+          <h1 id="h-runs" tabindex="-1">All runs</h1>
+          <p class="sub">Every run on this laptop. Tick two to four to compare their learning curves</p>
+        </div>
+      </header>
+
+      <section class="card flush" aria-label="All runs">
+        <div class="tablewrap">
+          <table class="table runs" id="runsTable">
+            <thead><tr>
+              <th scope="col" class="cb"><span class="sr-only">Compare</span></th>
+              <th scope="col">Run</th><th scope="col">Environment</th><th scope="col">Track</th><th scope="col">Algorithm</th><th scope="col">State</th>
+              <th scope="col" class="num">Attempts</th><th scope="col" class="num">Finishes</th><th scope="col" class="num">Best time</th><th scope="col" class="num">Updated</th><th scope="col"><span class="sr-only">Actions</span></th>
+            </tr></thead>
+            <tbody id="runsBody"></tbody>
+          </table>
+        </div>
+        <p class="empty-line" id="runsEmpty" hidden>No runs yet. Start one on the Train page.</p>
+      </section>
+
+      <section class="card" aria-labelledby="h-compare">
+        <div class="cardhead">
+          <h2 id="h-compare">Compare<span class="help-slot" data-help="runs.compare"></span></h2>
+          <div class="seg" role="group" aria-label="Compare metric" id="cmpToggle">
+            <button type="button" class="segbtn" data-metric="progress" aria-pressed="true">Progress</button>
+            <button type="button" class="segbtn" data-metric="reward" aria-pressed="false">Reward</button>
+          </div>
+        </div>
+        <p class="hint" id="cmpHint">Tick two to four runs above.</p>
+        <p class="caption" id="cmpCaption" hidden>Good: a curve that rises earlier and higher learned faster. Compare runs on the same track only.</p>
+        <ul class="legend" id="cmpLegend"></ul>
+        <div class="chart tall" id="chCompare" hidden></div>
+        <div class="tablewrap"><table class="table compare" id="cmpTable" hidden></table></div>
+      </section>
+    </section>
+
+    <!-- =============================== Trackmania =============================== -->
+    <section class="page" id="page-trackmania" data-page="trackmania" aria-labelledby="h-tm-page" hidden>
+      <header class="pagehead">
+        <div>
+          <h1 id="h-tm-page" tabindex="-1">Trackmania</h1>
+          <p class="sub" id="tmSub">Everything the driver needs before it can train in the real game</p>
+        </div>
+      </header>
+
+      <div class="row row-tm">
+        <section class="card" aria-labelledby="h-check">
+          <div class="cardhead"><h2 id="h-check">Setup checklist<span class="help-slot" data-help="tm.checklist"></span></h2><span class="meta" id="tmCount">&nbsp;</span></div>
+          <ul class="checklist" id="tmList"></ul>
+          <p class="hint">Step by step guide: <span class="mono" id="tmDoc">downloads\TM_SETUP_STEPS.md</span></p>
+        </section>
+
+        <div class="stack">
+          <section class="card" aria-labelledby="h-conn">
+            <h2 id="h-conn">Connection check<span class="help-slot" data-help="tm.check"></span></h2>
+            <p class="hint">Opens the game link, holds the gas for a few seconds and measures which way the car steers. Open the game with a map first.</p>
+            <div class="fields grid2">
+              <label class="field"><span class="fieldlabel">Game port</span><input type="number" id="tmPort" class="input mono" value="8478" min="1024" max="65535" inputmode="numeric"></label>
+            </div>
+            <button type="button" class="btn" id="btnTmCheck">Run connection check</button>
+          </section>
+
+          <section class="card" aria-labelledby="h-rec">
+            <h2 id="h-rec">Record a racing line<span class="help-slot" data-help="tm.record"></span></h2>
+            <p class="hint">Drive the map once with the keyboard. The line is saved and used to measure progress.</p>
+            <label class="field"><span class="fieldlabel">Line name</span><input type="text" id="tmLineName" class="input mono" maxlength="40" placeholder="my_map" autocomplete="off" spellcheck="false"><span class="err" id="tmLineErr"></span></label>
+            <button type="button" class="btn" id="btnTmRecord">Record racing line</button>
+          </section>
+        </div>
+      </div>
+
+      <section class="card" aria-labelledby="h-lines">
+        <div class="cardhead"><h2 id="h-lines">Racing lines<span class="help-slot" data-help="tm.lines"></span></h2><span class="meta" id="tmLinesMeta">&nbsp;</span></div>
+        <ul class="lines" id="tmLines"></ul>
+      </section>
+    </section>
+
+    <!-- =============================== Jobs =============================== -->
+    <section class="page" id="page-jobs" data-page="jobs" aria-labelledby="h-jobs" hidden>
+      <header class="pagehead">
+        <div>
+          <h1 id="h-jobs" tabindex="-1">Jobs</h1>
+          <p class="sub">Every program this server started: trainings, exams, game checks and tests</p>
+        </div>
+      </header>
+      <div class="row row-jobs">
+        <section class="card flush" aria-label="Job list">
+          <ul class="joblist" id="jobList"></ul>
+          <p class="empty-line" id="jobsEmpty">Nothing started from this page yet.</p>
+        </section>
+        <section class="card" aria-labelledby="h-log">
+          <div class="cardhead"><h2 id="h-log">Output<span class="help-slot" data-help="jobs.output"></span></h2><button type="button" class="btn small" id="btnJobStop" hidden>Stop</button></div>
+          <p class="meta" id="logHead">Pick a job to see its output.</p>
+          <pre class="log" id="logBody" tabindex="0" aria-label="Job output, last 60 lines"></pre>
+        </section>
+      </div>
+    </section>
+
+    <!-- =============================== Tests =============================== -->
+    <section class="page" id="page-tests" data-page="tests" aria-labelledby="h-tests" hidden>
+      <header class="pagehead">
+        <div>
+          <h1 id="h-tests" tabindex="-1">Tests</h1>
+          <p class="sub">The automatic checks for the simulator, the brain and the Trackmania link</p>
+        </div>
+      </header>
+      <div class="row row-tests">
+        <section class="card" aria-labelledby="h-testrun">
+          <h2 id="h-testrun">Run the tests<span class="help-slot" data-help="tests.what"></span></h2>
+          <p class="hint">Runs <span class="mono">python -m pytest trackbot/tests -q</span> as a job. It takes about 15 seconds.</p>
+          <button type="button" class="btn primary" id="btnTests">Run tests</button>
+          <h3 class="minor">Earlier runs</h3>
+          <ul class="testhist" id="testHist"></ul>
+        </section>
+        <section class="card" aria-labelledby="h-result">
+          <div class="cardhead"><h2 id="h-result">Result</h2></div>
+          <p class="testsum" id="testSum">Not run yet</p>
+          <pre class="log" id="testLog" tabindex="0" aria-label="Test output"></pre>
+        </section>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form method="dialog" id="dlgForm">
+    <h2 id="dlgTitle">Continue</h2>
+    <p class="hint" id="dlgText"></p>
+    <div class="fields" id="dlgFields"></div>
+    <div class="dlgactions">
+      <button type="button" class="btn" id="dlgCancel">Cancel</button>
+      <button type="submit" class="btn primary" id="dlgOk">Continue</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="tip" id="tip" hidden role="presentation"></div>
+<div class="pop" id="pop" hidden role="tooltip"></div>
+
+<script src="core.js"></script>
+<script src="help.js"></script>
+<script src="charts.js"></script>
+<script src="overview.js"></script>
+<script src="train.js"></script>
+<script src="runs.js"></script>
+<script src="control.js"></script>
+<script src="tm.js"></script>
+<script src="quick.js"></script>
+<script src="jobs.js"></script>
+<script src="boot.js"></script>
+</body>
+</html>
