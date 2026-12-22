@@ -1,139 +1,169 @@
 # TrackBot
 
-**A reinforcement-learning driver that taught itself Trackmania Nations Forever, trained entirely on a laptop CPU.**
+**A reinforcement-learning agent that learns to drive Trackmania Nations Forever, trained entirely on a laptop CPU.**
+
+![Python 3.11](https://img.shields.io/badge/python-3.11-blue)
+![Platform: Windows](https://img.shields.io/badge/platform-Windows-lightgrey)
+![License: GPL v3 or later](https://img.shields.io/badge/license-GPLv3%2B-green)
 
 <p align="center">
-  <img src="docs/media/ingame_start_straight.jpg" width="860" alt="Hundreds of TrackBot's laps replayed together as ghost cars on the start straight of A01, in Trackmania">
-  <br><br>
-  <img src="docs/media/ingame_loop.jpg" width="860" alt="TrackBot's ghost cars streaming through the loop on A01">
-  <br><sub>Real game screenshots: TrackBot's own laps replayed together as ghost cars in Trackmania Nations Forever on map A01.</sub>
+  <img src="docs/media/ingame_start_straight.jpg" width="860" alt="Hundreds of TrackBot's laps replayed together as ghost cars on the start straight of map A01">
+  <br><sub>TrackBot's own laps on map A01, replayed together as ghost cars in the game.</sub>
 </p>
 
-TrackBot starts with no knowledge of driving. It sees 48 numbers about the car and the road ahead (no screen
-pixels), presses one of 12 button combinations every 50 ms, and learns only from the reward it gets for making
-progress quickly. Everything (the game link, the learning algorithm, the training supervisor and a live dashboard)
-was built from scratch for this project and runs on an ordinary laptop with no GPU.
+TrackBot controls the car from 48 numeric inputs rather than screen pixels, choosing one of 12 key combinations
+every 50 ms. In a single training run of 35,087 attempts on map A01, it went from no driving ability to a verified
+lap of **24.36 s**.
 
-## Results on A01 (one training run, 9–20 Dec 2026)
+The repository contains the learning algorithm, the game environment, a supervisor for unattended training, a local
+web dashboard and a test suite that runs without the game.
 
-| | |
+**Contents:** [Results](#results) · [How it works](#how-it-works) · [Getting started](#getting-started) ·
+[Repository layout](#repository-layout) · [Acknowledgements](#acknowledgements) · [License](#license)
+
+## Results
+
+One training run on map A01, 9–20 December 2026:
+
+| Metric | Value |
 |---|---|
-| Attempts | **35,087** |
-| Driving decisions (50 ms steps) | **15.2 million** |
-| First finish | attempt **214** (35.4 s) |
-| Attempts that finished | **90 %** |
-| Typical lap (median), attempts 9k–18k | **≈ 25.2 s** |
 | Best verified lap | **24.36 s** (attempt 25,500) |
-| Hardware | Intel i7-1355U laptop, 16 GB RAM, no GPU |
+| Median evaluation lap, from attempt 25,000 | 24.38 s (97% of evaluation laps finished) |
+| Attempts | 35,087 (90% finished) |
+| Agent decisions | 15.2 million |
+| First finish from the start line | Attempt 236 (37.1 s) |
+| Hardware | Intel Core i7-1355U laptop, 16 GB RAM, no GPU |
+
+Evaluation laps start from the start line and always use the agent's preferred action, with no random exploration.
+The best lap is one of these.
 
 <p align="center">
-  <img src="docs/media/progress_chart.png" width="860" alt="Typical lap time over 35,087 attempts">
+  <img src="docs/media/progress_chart.png" width="860" alt="Median lap time over 35,087 attempts, with the 24.36 s record marked at attempt 25,500">
+  <br><sub>Median lap time during training. The shaded band covers the middle half of laps.</sub>
 </p>
 
-**Honest notes.** 24.36 s is a good amateur time on A01, not a world-class one: projects such as
-[Linesight](https://github.com/Linesight-RL/linesight) reach world-record level with far more compute. Progress
-plateaued after about 10,000 attempts (see the chart), and later changes to exploration made the typical lap
-slightly slower while the best lap stayed at 24.36 s. The record is a full greedy "exam" lap; one earlier
-"24.25 s" reading turned out to be a clock error and is not counted.
+The chart includes practice laps, which are slower because they contain random exploration. The rise after about
+18,000 attempts coincides with an increase in the exploration rate from 2% to 5%.
+
+### Limitations
+
+- **Not world-record pace.** Projects such as [Linesight](https://github.com/Linesight-RL/linesight) reach that level
+  with far more compute.
+- **One map, one run.** The results have not been repeated with other random seeds or on other maps.
+- **Assisted for part of the run.** Between roughly attempts 18,000 and 22,200, the agent also imitated a 24.39 s lap
+  produced by an automated search over its own inputs. That lap was then replaced with the agent's own best lap
+  (24.41 s at the time), and the 24.36 s record came afterwards.
+- **Tuned during training.** Reward weights, exploration and other settings were adjusted along the way, so the
+  commands below do not reproduce the run exactly.
 
 All runs are tool-assisted and are never submitted to official leaderboards.
-
-## What is different here
-
-* **CPU only.** The network, replay memory and learner are sized to train in real time on a laptop CPU
-  (PyTorch, one thread, a background learner thread).
-* **Numbers, not pixels.** 48 inputs: speed, yaw, slip and tyre contact, the car's position against the track's
-  centre line, points of the road ahead (including heights, so it "sees" jumps), and its last action.
-* **Learns driving techniques.** Brake buttons and tyre sensing are part of the action and input space, and a
-  technique monitor logs drift, speed-slide, braking and air time on every lap.
-* **Supervised overnight.** A minder restarts training after game freezes or crashes, keeps the best brain,
-  and runs regular greedy "exam" laps.
 
 ## How it works
 
 ```
- Trackmania + TMInterface ──48 numbers──▶  brain  ──1 of 12 buttons──▶ Trackmania
-        (Python_Link plugin, 20 Hz)          │
-            └── reward, next numbers ──▶ replay memory (200k steps) ── batches ──▶ learner
+                 48 inputs                     1 of 12 actions
+ Trackmania ───────────────────▶   agent   ───────────────────▶ Trackmania
+ (TMInterface)                       ▲
+      │                              │ updated weights
+      └── transitions ──▶ replay memory ── batches ──▶ learner
 ```
 
-| Part | What it does | Where |
+**Inputs.** Speed, orientation, tyre contact and slip, position relative to a recorded reference line, the shape and
+height of the road ahead, and the previous action.
+
+**Actions.** Every combination of steering (left, straight, right), accelerator and brake.
+
+**Reward.** Progress along the track and a bonus for finishing, minus a small cost per time step. Smaller terms
+discourage braking and reward speed-slides, a technique that gains speed.
+
+| Component | Description | Source |
 |---|---|---|
-| Algorithm | **Munchausen-IQN**: learns the whole spread of possible future rewards, not just the average, with a small bonus tied to its own action probabilities that steadies learning | `agent.py` |
-| Network | **SimBa** body (running input normalisation, residual blocks, LayerNorm), dueling heads, plus a self-prediction loss (guess what it will see 3 steps ahead) | `agent.py` |
-| Exploration | **Go-Explore** restarts: half the practice runs start from saved states along the track, chosen by track stretch and car state, with extra focus where it keeps failing | `go_explore.py` |
-| Reward | progress per metre − a small cost per step + a finish bonus; small shaping terms for braking and speed-slides | `features.py`, `config.py` |
-| Game link | synchronous stepping, rewind-to-start snapshots, adapted from Linesight's `Python_Link` | `envs/tm_bridge.py`, `envs/tm_env.py` |
-| Supervisor | overnight minder, freeze detection, exam laps, best-brain keeping | `overnight.py`, `readiness.py` |
-| Dashboard | local web app (127.0.0.1) with live charts, a top-down replay of the car and training controls | `dashboard/` |
-| Practice world | a fast built-in 2D track with grip/slide physics, used to test the brain before the real game | `envs/sim_track.py` |
+| Algorithm | Munchausen-IQN, a distributional form of Q-learning, with 3-step returns | [`agent.py`](trackbot/agent.py) |
+| Network | SimBa residual network with dueling heads and an auxiliary loss that predicts future inputs | [`agent.py`](trackbot/agent.py) |
+| Exploration | Go-Explore: about half of practice attempts start from saved states along the track | [`go_explore.py`](trackbot/go_explore.py) |
+| Self-imitation | Optional auxiliary loss that reinforces the agent's best lap | [`agent.py`](trackbot/agent.py) |
+| Game environment | Synchronous stepping and state restore through TMInterface | [`envs/`](trackbot/envs) |
+| Supervisor | Restarts training after crashes, and waits when the game is frozen or the PC is busy | [`overnight.py`](trackbot/overnight.py) |
+| Technique monitor | Records drifts, speed-slides, braking and air time for every lap | [`techniques.py`](trackbot/techniques.py) |
+| Dashboard | Live charts, car position and training controls, served only on the local machine | [`dashboard/`](trackbot/dashboard) |
+| Simulator | Lightweight 2D driving environment for testing without the game | [`envs/sim_track.py`](trackbot/envs/sim_track.py) |
 
-The training run above used the `trackbot_v3` preset (`config.py`).
+## Getting started
 
-<p align="center">
-  <img src="docs/media/first_finish.png" width="760" alt="Furthest point reached, attempt by attempt, until the first finish">
-  <br><sub>How far it had ever driven, attempt by attempt, until its first finish at attempt 214.</sub>
-</p>
+### Requirements
 
-## Run it
+- Windows and Python 3.11
+- For training in the game: Trackmania Nations Forever, TMLoader and TMInterface 2.1
 
-Windows, Python 3.11.
+### Installation
 
-```
+```powershell
+git clone https://github.com/PantherHale/TrackBot.git
+cd TrackBot
 python -m venv .venv
 .venv\Scripts\pip install torch --index-url https://download.pytorch.org/whl/cpu
 .venv\Scripts\pip install -r requirements.txt
-.venv\Scripts\python -m pytest trackbot\tests -q                        # automatic checks, no game needed
-.venv\Scripts\python trackbot\train.py --env sim --minutes 30           # practice world
-.venv\Scripts\python trackbot\dashboard\serve.py --open                 # live dashboard
 ```
 
-Real game: follow [docs/SETUP.md](docs/SETUP.md) (TMNF + TMLoader + TMInterface 2.1), then
+### Try it without the game
 
-```
-.venv\Scripts\python trackbot\train.py --env tm --line trackbot\lines\A01.npy --algo trackbot_v3 --run-name tm_A01
+```powershell
+# Run the test suite
+.venv\Scripts\python -m pytest trackbot\tests -q
+
+# Train in the 2D simulator for 30 minutes
+.venv\Scripts\python trackbot\train.py --env sim --minutes 30
+
+# Open the dashboard at http://127.0.0.1:8765
+.venv\Scripts\python trackbot\dashboard\serve.py --open
 ```
 
-`TrackBot.bat` opens a numbered menu with the same commands.
+### Train in Trackmania
+
+Follow the [setup guide](docs/SETUP.md) to connect the game, then run:
+
+```powershell
+.venv\Scripts\python trackbot\train.py --env tm --line trackbot\lines\A01.npy --algo trackbot_v3 --set vision3d=true --run-name tm_A01
+```
+
+`--set vision3d=true` adds the road-height and long-range inputs, for the full set of 48. Without it, the
+`trackbot_v3` preset uses 31.
+
+`TrackBot.bat` opens a menu of common tasks.
 
 ## Repository layout
 
 ```
 trackbot/
-  agent.py, memory.py, learner.py      brain, replay memory, background learner
-  features.py, config.py               inputs, actions, rewards, algorithm presets
-  train.py, overnight.py               training loop and overnight supervisor
-  envs/                                Trackmania link and the practice world
-  techniques.py, go_explore.py         technique monitor, Go-Explore restarts
-  dashboard/                           local web dashboard
-  tools/                               lap films, ghost replays, diagnostics
-  tm_plugin/Python_Link.as             TMInterface plugin (from Linesight, MIT)
-  tests/                               pytest suite (runs against a stand-in game server)
-docs/                                  setup guide and media
+├── agent.py, memory.py, learner.py   Agent, replay memory and background learner
+├── features.py, config.py            Inputs, rewards, actions and algorithm presets
+├── train.py, overnight.py            Training loop and supervisor
+├── go_explore.py, techniques.py      Exploration and technique monitor
+├── envs/                             Trackmania and simulator environments
+├── dashboard/                        Local web dashboard
+├── lines/                            Reference line for A01
+├── tm_plugin/                        TMInterface plugin
+├── tools/                            Replay, video and diagnostic tools
+└── tests/                            Test suite
+docs/                                 Setup guide and media
 ```
 
-## Credits
+## Acknowledgements
 
-* [Linesight](https://github.com/Linesight-RL/linesight): the TMInterface plugin and game-link protocol are
-  adapted from it (MIT), and its write-ups shaped many design choices.
-* [TMInterface](https://donadigo.com/tminterface/) and the `tminterface` Python package by donadigo.
-* Ideas from the papers behind IQN (Dabney et al., 2018), Munchausen RL (Vieillard et al., 2020),
+- [Linesight](https://github.com/Linesight-RL/linesight): the TMInterface plugin and game-link protocol are adapted
+  from this project, and its write-ups informed many design choices.
+- [TMInterface](https://donadigo.com/tminterface/) and the `tminterface` Python package, by donadigo.
+- Research this project builds on: IQN (Dabney et al., 2018), Munchausen RL (Vieillard et al., 2020),
   Go-Explore (Ecoffet et al., 2021) and SimBa (Lee et al., 2024).
 
-Trackmania is a trademark of Ubisoft Nadeo. This project is not affiliated with or endorsed by them.
+Trackmania is a trademark of Ubisoft Nadeo. This project is not affiliated with or endorsed by Ubisoft Nadeo.
 
 ## License
 
 Copyright (C) 2026 PantherHale.
 
-TrackBot is free software: you can redistribute it and/or modify it under the terms of the
-GNU General Public License, version 3 (or, at your option, any later version). See [LICENSE](LICENSE).
-It is distributed WITHOUT ANY WARRANTY.
+TrackBot is free software, licensed under the GNU General Public License, version 3 or (at your option) any later
+version. It is distributed without any warranty. See [LICENSE](LICENSE) for the full terms.
 
-`trackbot/tm_plugin/Python_Link.as` and the game-link protocol are adapted from Linesight (MIT);
-see [trackbot/tm_plugin/LICENSE_Linesight.txt](trackbot/tm_plugin/LICENSE_Linesight.txt).
-
-<p align="center">
-  <img src="docs/media/ghosts_start_ingame.jpg" width="860" alt="TrackBot's ghost cars packed together just after the start of A01">
-  <br><sub>Real game screenshot: TrackBot's ghost laps packed together just after the start of A01.</sub>
-</p>
+The TMInterface plugin and game-link protocol are adapted from Linesight under the MIT License. See
+[LICENSE_Linesight.txt](trackbot/tm_plugin/LICENSE_Linesight.txt).

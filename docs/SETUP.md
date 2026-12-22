@@ -33,7 +33,7 @@ Open a map (e.g. Campaign A01), stay on the start line, then from the repository
 ```
 .venv\Scripts\python.exe trackbot\tm_check.py                 # holds gas, checks axes, prints ALL GOOD
 .venv\Scripts\python.exe trackbot\record_line.py A01          # drive one clean lap yourself (speed does not matter)
-.venv\Scripts\python.exe trackbot\train.py --env tm --line trackbot\lines\A01.npy --algo trackbot_v3 --run-name tm_A01
+.venv\Scripts\python.exe trackbot\train.py --env tm --line trackbot\lines\A01.npy --algo trackbot_v3 --set vision3d=true --run-name tm_A01
 ```
 
 A recorded A01 centre line is already included (`trackbot/lines/A01.npy`). It is used to measure
